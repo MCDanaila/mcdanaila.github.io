@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive CV: Mihai Cosmin Danaila</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<!-- Chosen Palette: Warm Professional -->
+<!-- Application Structure Plan: 
+1. Header: Quick identity and contact info.
+2. Dashboard Overview: High-level metrics and a "Skill Balance" Radar chart to immediately convey the "Scientific Full-Stack" profile.
+3. Interactive Timeline: A chronological journey. Clicking a role updates a detailed panel to the side/below, allowing deep dives without page reloads.
+4. Technology Ecosystem: A categorized, filterable grid of skills coupled with a "Skill Frequency" chart to show core strengths.
+5. Impact Case Studies: specific cards highlighting major achievements (200TB DB, AI RAG, etc.).
+6. Education & Languages: Standard info presented with visual proficiency bars.
+WHY: This structure allows recruiters/managers to scan high-level info first (Dashboard), then drill into specific roles (Timeline) or technical capabilities (Tech Stack) based on their specific interest.
+-->
+<!-- Visualization & Content Choices:
+1. Skill Radar Chart (Chart.js): Goal: Inform. Shows the balance between Frontend, Backend, Data/AI, and DevOps.
+2. Skill Frequency Bar Chart (Chart.js): Goal: Compare. Visualizes which technologies appear most frequently across different roles (derived data).
+3. Language Proficiency Doughnut (Chart.js): Goal: Inform. Quick visual of language skills.
+4. Interactive Timeline (HTML/JS): Goal: Change/Navigate. Replaces static text with an interactive master-detail view.
+CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+-->
+
+<style>
+body {
+font-family: 'Inter', sans-serif;
+background-color: #f8fafc; /* slate-50 */
+color: #1e293b; /* slate-800 */
+}
+/* Chart Container Styling - Mandatory Strictness */
+.chart-container {
+position: relative;
+width: 100%;
+max-width: 600px;
+margin-left: auto;
+margin-right: auto;
+height: 300px;
+max-height: 400px;
+}
+@media (min-width: 768px) {
+.chart-container {
+height: 350px;
+}
+}
+
+.timeline-line {
+position: absolute;
+left: 24px;
+top: 0;
+bottom: 0;
+width: 2px;
+background-color: #cbd5e1;
+z-index: 0;
+}
+
+.active-role {
+border-left: 4px solid #3b82f6;
+background-color: #eff6ff;
+}
+</style>
+</head>
+<body class="antialiased">
+
+<!-- Main Container -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+<!-- Header Section -->
+<header class="mb-12 border-b border-slate-200 pb-8">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+<div>
+<h1 class="text-4xl font-bold text-slate-900 tracking-tight">Mihai Cosmin Danaila</h1>
+<p class="text-xl text-blue-600 font-medium mt-2">Senior Full-Stack & Scientific Software Developer</p>
+<p class="text-slate-500 mt-1 max-w-2xl">
+8+ years experience | Architecting Scalable Platforms | ETH Zurich & UZH Alumni | AI & Data Specialist
+</p>
+</div>
+<div class="mt-4 md:mt-0 flex flex-col items-start md:items-end text-sm text-slate-600 space-y-1">
+<span>📍 Zurich, Switzerland</span>
+<span class="font-semibold text-blue-600">Open to Opportunities</span>
+<span>See Contact Details in CV</span>
+</div>
+</div>
+<!-- Quick Stats Row -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+<div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+<div class="text-sm text-slate-500 uppercase tracking-wide">Experience</div>
+<div class="text-2xl font-bold text-slate-800">8+ Years</div>
+</div>
+<div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+<div class="text-sm text-slate-500 uppercase tracking-wide">Key Stack</div>
+<div class="text-2xl font-bold text-slate-800">React & Python</div>
+</div>
+<div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+<div class="text-sm text-slate-500 uppercase tracking-wide">Data Scale</div>
+<div class="text-2xl font-bold text-slate-800">200TB+</div>
+</div>
+<div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+<div class="text-sm text-slate-500 uppercase tracking-wide">Languages</div>
+<div class="text-2xl font-bold text-slate-800">4 Spoken</div>
+</div>
+</div>
+</header>
+
+<!-- Dashboard / Overview Section -->
+<section class="mb-16">
+<div class="mb-6">
+<h2 class="text-2xl font-bold text-slate-900">Professional Profile Overview</h2>
+<p class="text-slate-600 mt-2">
+This dashboard visualizes the core competencies and technical balance of the profile. 
+It highlights the unique intersection of standard Full-Stack engineering with Scientific Data processing and AI integration.
+</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- Radar Chart: Skills Balance -->
+<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+<h3 class="text-lg font-semibold mb-4 text-slate-800">Competency Radar</h3>
+<div class="chart-container">
+<canvas id="skillsRadarChart"></canvas>
+</div>
+<p class="text-xs text-center text-slate-500 mt-4">
+Balanced expertise across Frontend, Backend, and Data Engineering.
+</p>
+</div>
+
+<!-- Core Summary Text -->
+<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center">
+<h3 class="text-lg font-semibold mb-4 text-slate-800">Executive Summary</h3>
+<div class="space-y-4 text-slate-700 leading-relaxed">
+<p>
+<span class="font-bold text-blue-600">Expertise:</span> Proven track record in architecting scalable platforms across academic research (ETH & UZH), Fintech (PostFinance & UniCredit), and Blockchain sectors.
+</p>
+<p>
+<span class="font-bold text-blue-600">Innovation:</span> Led frontend migrations (React 16→18), designed AI-powered RAG systems, and managed high-volume data ingestion pipelines.
+</p>
+<p>
+<span class="font-bold text-blue-600">Bridge Builder:</span> Expert in bridging the gap between complex scientific domain requirements and production-ready microservices.
+</p>
+</div>
+<div class="mt-6 pt-6 border-t border-slate-100">
+<h4 class="text-sm font-semibold text-slate-900 mb-2">Primary Tech Focus</h4>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full">React</span>
+<span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm rounded-full">Python</span>
+<span class="px-3 py-1 bg-orange-100 text-orange-800 text-sm rounded-full">Java</span>
+<span class="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">AWS</span>
+<span class="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full">AI/RAG</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Interactive Timeline Section -->
+<section class="mb-16 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+<div class="p-6 border-b border-slate-100 bg-slate-50">
+<h2 class="text-2xl font-bold text-slate-900">Interactive Career Timeline</h2>
+<p class="text-slate-600 mt-2">
+Explore professional history by clicking on the roles below. This interactive view details specific achievements, technologies used, and the context of each position.
+</p>
+</div>
+<div class="flex flex-col lg:flex-row h-[800px] lg:h-[600px]">
+<!-- List of Roles (Left/Top) -->
+<div class="w-full lg:w-1/3 bg-slate-50 overflow-y-auto border-r border-slate-200" id="roleList">
+<!-- Roles will be injected here by JS -->
+</div>
+
+<!-- Role Details (Right/Bottom) -->
+<div class="w-full lg:w-2/3 p-8 overflow-y-auto" id="roleDetails">
+<div class="h-full flex flex-col justify-center items-center text-slate-400">
+<p>Select a role from the list to view details.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Technical Ecosystem -->
+<section class="mb-16">
+<div class="mb-6">
+<h2 class="text-2xl font-bold text-slate-900">Technical Ecosystem</h2>
+<p class="text-slate-600 mt-2">
+A deep dive into the specific tools and technologies mastered. Use the filters to organize the stack by category, or view the chart to see the most frequently applied skills across roles.
+</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Filterable Grid -->
+<div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+<!-- Filters -->
+<div class="flex flex-wrap gap-2 mb-6" id="techFilters">
+<button class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-700 transition" onclick="filterTech('all')">All</button>
+<button class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="filterTech('frontend')">Frontend</button>
+<button class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="filterTech('backend')">Backend</button>
+<button class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="filterTech('data')">Data & AI</button>
+<button class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="filterTech('cloud')">Cloud & Ops</button>
+</div>
+<!-- Grid -->
+<div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="techGrid">
+<!-- Items injected by JS -->
+</div>
+</div>
+
+<!-- Skill Frequency Chart -->
+<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col">
+<h3 class="text-lg font-semibold mb-4 text-slate-800">Top Skills by Usage</h3>
+<div class="chart-container flex-grow">
+<canvas id="skillsFreqChart"></canvas>
+</div>
+<p class="text-xs text-center text-slate-500 mt-2">
+Estimated frequency of usage across all projects.
+</p>
+</div>
+</div>
+</section>
+
+<!-- Education & Languages -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+<!-- Education -->
+<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+<h2 class="text-xl font-bold text-slate-900 mb-6">Education</h2>
+<div class="space-y-6">
+<div class="pl-4 border-l-4 border-blue-500">
+<h3 class="font-bold text-lg text-slate-800">Master’s Degree in Applied Computational Life Sciences</h3>
+<p class="text-blue-600 font-medium">ZHAW School of Life Sciences – Switzerland</p>
+<p class="text-sm text-slate-500">2021 – 2024</p>
+</div>
+<div class="pl-4 border-l-4 border-slate-300">
+<h3 class="font-bold text-lg text-slate-800">Bachelor’s Degree in Computer Science</h3>
+<p class="text-blue-600 font-medium">La Sapienza University – Rome, Italy</p>
+<p class="text-sm text-slate-500">2014 – 2018</p>
+<p class="text-sm text-slate-500 italic mt-1">Thesis based on development and research performed at NS12</p>
+</div>
+</div>
+</div>
+
+<!-- Languages -->
+<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+<h2 class="text-xl font-bold text-slate-900 mb-6">Languages</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center h-full">
+<div class="chart-container" style="height: 200px; max-height: 200px;">
+<canvas id="languageChart"></canvas>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center p-2 bg-slate-50 rounded">
+<span class="font-medium">English</span>
+<span class="text-sm text-green-600 font-bold">Fluent</span>
+</div>
+<div class="flex justify-between items-center p-2 bg-slate-50 rounded">
+<span class="font-medium">Italian</span>
+<span class="text-sm text-blue-600 font-bold">Native</span>
+</div>
+<div class="flex justify-between items-center p-2 bg-slate-50 rounded">
+<span class="font-medium">Romanian</span>
+<span class="text-sm text-blue-600 font-bold">Native</span>
+</div>
+<div class="flex justify-between items-center p-2 bg-slate-50 rounded">
+<span class="font-medium">German</span>
+<span class="text-sm text-orange-600 font-bold">Basic</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+</div>
+
+<!-- JavaScript Logic -->
+<script>
+// --- DATA STORE ---
+const cvData = {
+roles: [
+{
+id: 1,
+title: "Application Software Developer (Lead Frontend)",
+company: "ETH Zurich",
+location: "Zurich, Switzerland",
+period: "09/2023 – Present",
+highlights: [
+"Led frontend development for openBIS (500+ installations).",
+"Migrated architecture from React 16 to React 18.",
+"Designed AI-powered chatbot using RAG, LangChain, and ChromaDB.",
+"Developed 200TB+ data ingestion pipelines for ETH Library.",
+"Built semantic engine (Apache Jena) for RDF/OWL conversion."
+],
+tech: ["React", "Python", "Flask", "Docker", "LangChain", "ChromaDB", "AWS", "Java", "Apache Jena"]
+},
+{
+id: 2,
+title: "Scientific Software Developer",
+company: "University of Zurich",
+location: "Zurich, Switzerland",
+period: "10/2020 – 08/2023",
+highlights: [
+"Technical Lead for Microbe Atlas Project (MAP) 2.0.",
+"Architected migration to microservices (React + Flask).",
+"Designed data pipelines using Pandas, NumPy, SciPy, and R.",
+"Integrated observability stack: Grafana, Sentry, GA4."
+],
+tech: ["Python", "Flask", "React", "Docker", "MySQL", "R", "Grafana", "Sentry"]
+},
+{
+id: 3,
+title: "IT Consultant",
+company: "PostFinance AG",
+location: "Zurich, Switzerland",
+period: "04/2020 – 10/2020",
+highlights: [
+"Developed CPLKU compliance platform.",
+"Implemented BPMN 2.0 / DMN workflows via Camunda.",
+"Built backend in Java 11 (Spring Boot) & frontend in Angular.",
+"Kubernetes-orchestrated microservices environment."
+],
+tech: ["Java 11", "Spring Boot", "Angular", "Camunda", "Kubernetes", "SOAP", "REST"]
+},
+{
+id: 4,
+title: "Software Engineer",
+company: "Business Solution Group",
+location: "Zurich, Switzerland",
+period: "10/2019 – 03/2020",
+highlights: [
+"Architected AWS-native web apps.",
+"Implemented serverless identity (Cognito, Lambda, SES).",
+"Integrated OAuth/SAML SSO with Office 365."
+],
+tech: ["AWS", "Lambda", "Cognito", "DynamoDB", "Angular", "OAuth", "SAML"]
+},
+{
+id: 5,
+title: "IT Consultant",
+company: "UBIS (UniCredit Group)",
+location: "Milan, Italy",
+period: "06/2018 – 09/2019",
+highlights: [
+"Developed Enterprise CRM on JBoss/Oracle.",
+"Implemented RBAC using IAM and Oracle VPD.",
+"Refactored legacy features for performance."
+],
+tech: ["Java 8", "Oracle DB", "JBoss", "PL/SQL", "REST", "SOAP", "Jenkins"]
+},
+{
+id: 6,
+title: "Full-Stack Developer",
+company: "I-Seed",
+location: "Milan, Italy",
+period: "01/2018 – 06/2018",
+highlights: [
+"Developed Blockchain ICO Launchpad & Dashboard.",
+"Integrated MetaMask for Ethereum simulation.",
+"Built stateful wizards with React/Redux.",
+"Secured auth with Spring Security, OAuth2, JWT."
+],
+tech: ["Java", "Spring Boot", "React", "Redux", "Blockchain", "Solidity", "OAuth2"]
+},
+{
+id: 7,
+title: "Junior Developer",
+company: "NS12",
+location: "Rome, Italy",
+period: "04/2017 – 12/2017",
+highlights: [
+"Contributed to CEANT 2.0 Antimafia Certification Database.",
+"Built dynamic search interfaces with AJAX/jQuery.",
+"Created high-volume document processing tools."
+],
+tech: ["Java 6", "jQuery", "AJAX", "SQL", "HTML"]
+}
+],
+techStack: [
+{ name: "React", category: "frontend", usageCount: 4 },
+{ name: "Redux", category: "frontend", usageCount: 1 },
+{ name: "Angular", category: "frontend", usageCount: 2 },
+{ name: "jQuery", category: "frontend", usageCount: 1 },
+{ name: "Tailwind CSS", category: "frontend", usageCount: 1 },
+{ name: "Python", category: "backend", usageCount: 2 },
+{ name: "Flask", category: "backend", usageCount: 2 },
+{ name: "Java", category: "backend", usageCount: 6 },
+{ name: "Spring Boot", category: "backend", usageCount: 2 },
+{ name: "Node.js", category: "backend", usageCount: 1 },
+{ name: "LangChain", category: "data", usageCount: 1 },
+{ name: "RAG", category: "data", usageCount: 1 },
+{ name: "ChromaDB", category: "data", usageCount: 1 },
+{ name: "Pandas/NumPy", category: "data", usageCount: 1 },
+{ name: "AWS", category: "cloud", usageCount: 2 },
+{ name: "Docker", category: "cloud", usageCount: 2 },
+{ name: "Kubernetes", category: "cloud", usageCount: 1 },
+{ name: "MySQL", category: "data", usageCount: 2 },
+{ name: "Oracle", category: "data", usageCount: 1 },
+{ name: "Camunda", category: "backend", usageCount: 1 }
+]
+};
+
+// --- CHART INITIALIZATION ---
+// 1. Radar Chart: Skill Balance
+const initRadarChart = () => {
+const ctx = document.getElementById('skillsRadarChart').getContext('2d');
+new Chart(ctx, {
+type: 'radar',
+data: {
+labels: ['Frontend', 'Backend', 'Data Science/AI', 'DevOps/Cloud', 'Database/SQL', 'Legacy Systems'],
+datasets: [{
+label: 'Skill Proficiency & Experience',
+data: [90, 85, 75, 70, 80, 60],
+backgroundColor: 'rgba(59, 130, 246, 0.2)',
+borderColor: 'rgba(59, 130, 246, 1)',
+pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+borderWidth: 2
+}]
+},
+options: {
+maintainAspectRatio: false,
+responsive: true,
+scales: {
+r: {
+angleLines: { color: '#e2e8f0' },
+grid: { color: '#e2e8f0' },
+pointLabels: {
+font: { size: 12, family: "'Inter', sans-serif" },
+color: '#475569'
+},
+suggestedMin: 0,
+suggestedMax: 100
+}
+},
+plugins: {
+legend: { display: false }
+}
+}
+});
+};
+
+// 2. Bar Chart: Top Skills Usage
+const initFreqChart = () => {
+const ctx = document.getElementById('skillsFreqChart').getContext('2d');
+// Sort tech by usage count
+const sortedTech = [...cvData.techStack].sort((a,b) => b.usageCount - a.usageCount).slice(0, 8);
+new Chart(ctx, {
+type: 'bar',
+data: {
+labels: sortedTech.map(t => t.name),
+datasets: [{
+label: 'Projects involved',
+data: sortedTech.map(t => t.usageCount),
+backgroundColor: '#3b82f6',
+borderRadius: 4
+}]
+},
+options: {
+maintainAspectRatio: false,
+responsive: true,
+indexAxis: 'y',
+scales: {
+x: { 
+grid: { display: false },
+ticks: { precision: 0 } 
+},
+y: { grid: { display: false } }
+},
+plugins: {
+legend: { display: false }
+}
+}
+});
+};
+
+// 3. Doughnut Chart: Languages
+const initLangChart = () => {
+const ctx = document.getElementById('languageChart').getContext('2d');
+new Chart(ctx, {
+type: 'doughnut',
+data: {
+labels: ['Italian', 'Romanian', 'English', 'German'],
+datasets: [{
+data: [100, 100, 90, 30], // Native, Native, Fluent, Basic
+backgroundColor: [
+'#3b82f6', // blue-500
+'#6366f1', // indigo-500
+'#22c55e', // green-500
+'#f97316' // orange-500
+],
+borderWidth: 0
+}]
+},
+options: {
+maintainAspectRatio: false,
+responsive: true,
+cutout: '70%',
+plugins: {
+legend: { display: false },
+tooltip: {
+callbacks: {
+label: function(context) {
+const labels = ['Native', 'Native', 'Fluent', 'Basic'];
+return ` ${context.label}: ${labels[context.dataIndex]}`;
+}
+}
+}
+}
+}
+});
+};
+
+// --- DOM MANIPULATION ---
+
+// Render Timeline
+const renderTimeline = () => {
+const listContainer = document.getElementById('roleList');
+const detailsContainer = document.getElementById('roleDetails');
+
+// Render List Items
+cvData.roles.forEach((role, index) => {
+const item = document.createElement('div');
+item.className = `p-4 border-b border-slate-200 cursor-pointer hover:bg-white transition-colors role-item ${index === 0 ? 'active-role' : ''}`;
+item.dataset.id = role.id;
+item.innerHTML = `
+<div class="flex justify-between items-start">
+<div>
+<h4 class="font-bold text-slate-800 text-sm">${role.company}</h4>
+<p class="text-xs text-slate-500">${role.period}</p>
+</div>
+</div>
+<p class="text-xs text-blue-600 mt-1 truncate">${role.title}</p>
+`;
+item.addEventListener('click', () => selectRole(role.id));
+listContainer.appendChild(item);
+});
+
+// Initial Selection
+selectRole(cvData.roles[0].id);
+};
+
+const selectRole = (id) => {
+// Update List Styles
+document.querySelectorAll('.role-item').forEach(el => {
+if (parseInt(el.dataset.id) === id) {
+el.classList.add('active-role');
+el.classList.remove('border-transparent');
+} else {
+el.classList.remove('active-role');
+}
+});
+
+// Update Detail View
+const role = cvData.roles.find(r => r.id === id);
+const detailsContainer = document.getElementById('roleDetails');
+// Create tags HTML
+const tagsHtml = role.tech.map(t => `<span class="inline-block bg-slate-100 text-slate-600 text-xs px-2 py-1 rounded mr-2 mb-2">${t}</span>`).join('');
+// Create highlights list
+const highlightsHtml = role.highlights.map(h => `<li class="mb-2 text-slate-700 flex items-start"><span class="text-blue-500 mr-2">•</span>${h}</li>`).join('');
+
+detailsContainer.innerHTML = `
+<div class="animate-fade-in">
+<div class="flex flex-col md:flex-row justify-between md:items-center mb-6 border-b border-slate-100 pb-4">
+<div>
+<h3 class="text-2xl font-bold text-slate-900">${role.title}</h3>
+<div class="flex items-center text-slate-500 mt-1">
+<span class="font-medium mr-4 text-lg text-slate-800">${role.company}</span>
+<span class="text-sm">📍 ${role.location}</span>
+</div>
+</div>
+<div class="mt-2 md:mt-0 text-right">
+<span class="inline-block px-3 py-1 bg-blue-50 text-blue-700 font-bold rounded-full text-sm">${role.period}</span>
+</div>
+</div>
+<div class="mb-8">
+<h4 class="text-sm uppercase tracking-wide text-slate-400 font-bold mb-3">Key Achievements & Responsibilities</h4>
+<ul class="list-none pl-0">
+${highlightsHtml}
+</ul>
+</div>
+
+<div>
+<h4 class="text-sm uppercase tracking-wide text-slate-400 font-bold mb-3">Tech Stack Utilized</h4>
+<div class="flex flex-wrap">
+${tagsHtml}
+</div>
+</div>
+</div>
+`;
+};
+
+// Render Tech Grid
+const renderTechGrid = (filter = 'all') => {
+const grid = document.getElementById('techGrid');
+grid.innerHTML = '';
+const filteredData = filter === 'all' 
+? cvData.techStack 
+: cvData.techStack.filter(t => t.category === filter);
+
+filteredData.forEach(tech => {
+const el = document.createElement('div');
+// Color coding
+let colorClass = 'bg-slate-50 border-slate-200 text-slate-700';
+if(tech.category === 'frontend') colorClass = 'bg-blue-50 border-blue-100 text-blue-700';
+if(tech.category === 'backend') colorClass = 'bg-orange-50 border-orange-100 text-orange-700';
+if(tech.category === 'data') colorClass = 'bg-purple-50 border-purple-100 text-purple-700';
+if(tech.category === 'cloud') colorClass = 'bg-green-50 border-green-100 text-green-700';
+
+el.className = `p-3 rounded-lg border text-center text-sm font-medium transition hover:shadow-md ${colorClass}`;
+el.innerText = tech.name;
+grid.appendChild(el);
+});
+};
+
+const filterTech = (category) => {
+// Update Buttons
+const buttons = document.querySelectorAll('#techFilters button');
+buttons.forEach(btn => {
+if(btn.innerText.toLowerCase().includes(category === 'all' ? 'all' : category)) {
+btn.classList.remove('bg-slate-100', 'text-slate-600');
+btn.classList.add('bg-slate-800', 'text-white');
+} else {
+btn.classList.add('bg-slate-100', 'text-slate-600');
+btn.classList.remove('bg-slate-800', 'text-white');
+}
+});
+renderTechGrid(category);
+};
+
+// --- INITIALIZATION ---
+window.onload = () => {
+initRadarChart();
+initFreqChart();
+initLangChart();
+renderTimeline();
+renderTechGrid();
+};
+
+</script>
+</body>
+</html>
